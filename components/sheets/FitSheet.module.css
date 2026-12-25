@@ -1,0 +1,21 @@
+.form { display: grid; gap: 18px; }
+.form > p, .looks > p { color: rgba(255, 255, 255, .86); }
+.units { display: flex; gap: 4px; width: max-content; padding: 4px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .1); }
+.units label { position: relative; cursor: pointer; }
+.units input { position: absolute; opacity: 0; }
+.units span { display: block; padding: 8px 18px; border-radius: 999px; font-weight: 600; font-size: 14px; transition: background .25s, color .25s; }
+.units input:checked + span { background: #fff; color: #111; }
+.units input:focus-visible + span { outline: 2px solid var(--lamp); outline-offset: 2px; }
+.question { grid-template-columns: 1fr; }
+.answer { position: relative; }
+.size { position: absolute; right: 7px; top: 7px; min-width: 40px; height: 34px; padding: 0 12px; border-radius: 9px; background: var(--lamp); color: var(--ink); font-weight: 700; line-height: 34px; text-align: center; }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.looks { margin-top: 36px; display: grid; gap: 14px; }
+.looks h3 { font-size: 19px; }
+.looks ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 12px; }
+.looks li { display: grid; justify-items: center; gap: 4px; }
+.looks li > button:last-child { font-size: 14px; padding: 4px; }
+.wear { width: 100%; padding: 12px 6px; border-radius: 18px; background: rgba(255, 255, 255, .14); transition: background .3s; }
+@media (hover: hover) { .wear:hover { background: rgba(255, 255, 255, .26); } }
+.wear > div { width: 78%; margin: 0 auto; }

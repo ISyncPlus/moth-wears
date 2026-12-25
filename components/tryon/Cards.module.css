@@ -1,0 +1,46 @@
+.stage { position: fixed; inset: 0; z-index: 10; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.arc { position: absolute; left: 50%; top: var(--middle, 50%); }
+
+.card {
+  position: absolute;
+  width: var(--CW);
+  height: calc(var(--CW) * 1.42);
+  left: calc(var(--CW) / -2);
+  top: calc(var(--CW) * -.71);
+  border-radius: 22px;
+  overflow: hidden;
+  text-align: center;
+  visibility: hidden;                 /* until lib/rack.ts places it */
+  will-change: transform, opacity;
+}
+.garment {
+  position: absolute;
+  left: 8%;
+  top: 6%;
+  width: 84%;
+  height: 65%;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 14px rgba(40, 30, 20, .22));
+}
+.name, .price {
+  position: absolute;
+  left: 0;
+  right: 0;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow: 0 1px 8px rgba(40, 28, 16, .5);
+}
+.name { bottom: 16.5%; font-weight: 550; font-size: max(11px, calc(var(--CW) * .068)); }
+.price { bottom: 7%; font-weight: 700; font-size: max(13px, calc(var(--CW) * .095)); }
+
+.sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .5) 50%, transparent 60%);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover .sheen { animation: sheen 1s var(--ease); }
+}
+@keyframes sheen { to { transform: translateX(100%); } }

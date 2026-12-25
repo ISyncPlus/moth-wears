@@ -1,0 +1,6 @@
+.ways { display: grid; gap: 8px; }
+.ways a { display: grid; gap: 2px; padding: 16px 20px; border-radius: 18px; background: rgba(255, 255, 255, .09); transition: background .3s; overflow-wrap: anywhere; }
+.ways span { font-size: 15px; color: rgba(255, 255, 255, .82); }
+.ways strong { font-weight: 650; font-size: 19px; }
+@media (hover: hover) { .ways a:hover { background: rgba(255, 255, 255, .16); } }
+.todo { margin-top: 14px; padding: 14px 18px; border-radius: 16px; background: rgba(255, 210, 122, .18); }

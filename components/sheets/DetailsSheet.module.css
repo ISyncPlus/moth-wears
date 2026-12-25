@@ -1,0 +1,11 @@
+.picture { display: grid; place-items: center; height: min(320px, 36vh); border-radius: 22px; background: radial-gradient(60% 60% at 50% 40%, rgba(255, 226, 170, .30), rgba(255, 255, 255, .12)); }
+.picture img { max-width: 78%; max-height: 84%; width: auto; height: 84%; object-fit: contain; filter: drop-shadow(0 18px 18px rgba(20, 12, 4, .4)); }
+.price { margin-top: 20px; font-weight: 700; font-size: 22px; line-height: 1.2; }
+.says { margin-top: 8px; font-size: 18px; line-height: 1.45; text-wrap: pretty; }
+.advice { margin-top: 14px; padding: 10px 16px; border-radius: 14px; background: rgba(255, 210, 122, .18); color: #ffe5b3; font-weight: 600; font-size: 15px; width: fit-content; }
+.facts { display: grid; gap: 14px; margin-top: 24px; }
+.facts > div { display: grid; grid-template-columns: 84px 1fr; gap: 14px; }
+.facts dt { font-weight: 650; }
+.facts dd { color: rgba(255, 255, 255, .86); }
+.links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 26px; font-size: 15px; }
+.add { width: 100%; min-height: 52px; white-space: normal; }

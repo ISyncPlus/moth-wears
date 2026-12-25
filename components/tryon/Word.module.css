@@ -1,0 +1,51 @@
+/* One unit is one unit of the logo: the letters are 210 tall. */
+.place {
+  --unit: calc(min(24vh, 15vw) / 210);
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  top: calc(var(--brow, 14vh) + 6px);
+  height: calc(210 * var(--unit));
+  pointer-events: none;
+}
+.word { position: relative; will-change: transform; }
+
+/* The two halves step aside to let him through. */
+.left, .right { position: absolute; top: 0; transition: transform 1.1s var(--ease); }
+.left { transform: translateX(calc(-1 * var(--gap, 90px))); }
+.right { transform: translateX(var(--gap, 90px)); }
+
+.letter { position: absolute; top: 0; width: calc(var(--w) * var(--unit)); height: calc(210 * var(--unit)); }
+.left .letter { left: calc((var(--x) - 476.2) * var(--unit)); }
+.right .letter { left: calc((var(--x) - 487.2) * var(--unit)); }
+.letter svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.letter > svg { fill: rgba(255, 255, 255, .34); stroke: rgba(255, 255, 255, .42); stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+/* The O is a paper lamp, lit. */
+.lamp::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 46%, #ffeec6 0, #ffd98c 46%, #fbc765 100%);
+  box-shadow: 0 0 calc(70 * var(--unit)) calc(10 * var(--unit)) rgba(255, 206, 116, .5), 0 0 calc(200 * var(--unit)) calc(50 * var(--unit)) rgba(255, 196, 104, .28);
+}
+.moth {
+  position: absolute;
+  left: 9.7%;
+  top: 8.1%;
+  width: 80.6%;
+  color: rgba(43, 31, 20, .82);
+  transition: opacity .5s;
+}
+.moth[data-away] { opacity: 0; transition: none; }
+
+@media (max-width: 767px), (orientation: portrait) {
+  /* narrow screens: the whole word, above his head */
+  .place { --unit: calc((100vw - 2 * max(var(--edge), 20px)) / 898.7); top: var(--word, 118px); }
+  .left { transform: translateX(calc(26.85 * var(--unit))); }
+  .right { transform: translateX(calc(37.85 * var(--unit))); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .left, .right, .moth { transition: none; }
+}

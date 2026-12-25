@@ -1,47 +1,62 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CARDS, ITEMS, mod, offset, place, stepWidth, xAt, type View } from '../lib/arc.ts';
+import { cardsFor, offset, place, stepWidth, xAt, type Glance } from '../lib/arc.ts';
+import { camera, type Frame, type View } from '../lib/camera.ts';
 import { framesSince, share } from '../lib/motion.ts';
-import { flickSpeed } from '../lib/rack.ts';
-import { firstSize, items, rail, sizes, store } from '../lib/store.ts';
+import { flickSpeed, wayTo } from '../lib/rack.ts';
 
-const view: View = { width: 1440, height: 900, time: 0, sx: 0, intro: 1, still: true };
-const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-6, `${a} is not ${b}`);
+const glance: Glance = { width: 1440, height: 900, time: 0, sx: 0, spread: 1, still: true };
+const close = (a: number, b: number, by = 1e-6) => assert.ok(Math.abs(a - b) < by, `${a} is not ${b}`);
 
 test('cards sit at the widths in the brief', () => {
   [0, 0.215, 0.345, 0.432, 0.49, 0.52].forEach((share, a) => close(xAt(a, 1440, 900), share * 1440));
   [0, 0.36, 0.5, 0.56, 0.6, 0.62].forEach((share, a) => close(xAt(a, 390, 844), share * 390));
   close(xAt(1.5, 1000, 700), 280);
-  close(stepWidth(1440, 900), 0.215 * 1440);
   close(stepWidth(820, 1180), 0.36 * 820); // a tablet held upright counts as a phone
 });
 
-test('the arc has no end: ten cards on is the same picture', () => {
-  for (const pos of [-37.25, -1, 0, 0.4, 12.75]) for (let i = 0; i < CARDS; i++) {
-    const a = place(i, pos, view), b = place(i, pos + CARDS, view);
-    for (const key of Object.keys(a) as (keyof typeof a)[]) close(a[key], b[key]);
-    assert.ok(offset(i, pos) >= -5 && offset(i, pos) < 5);
+test('the arc has no end, however many garments are on it', () => {
+  assert.equal(cardsFor(5), 10);
+  for (let items = 1; items <= 13; items++) {
+    const cards = cardsFor(items);
+    assert.ok(cards >= 10 && cards % items === 0);
+    for (const pos of [-37.25, -1, 0, 0.4, 12.75]) for (let i = 0; i < cards; i++) {
+      const a = place(i, pos, cards, glance), b = place(i, pos + cards, cards, glance);
+      for (const key of Object.keys(a) as (keyof typeof a)[]) close(a[key], b[key]);
+      assert.ok(Math.abs(offset(i, pos, cards)) <= cards / 2);
+    }
   }
 });
 
 test('the two sides mirror each other', () => {
-  const left = place(9, 0, view), right = place(1, 0, view);
+  const left = place(9, 0, 10, glance), right = place(1, 0, 10, glance);
   close(left.x, -right.x);
   close(left.ry, -right.ry);
   close(left.scale, right.scale);
 });
 
-test('the worn garment hides behind the model and the far ones fade out', () => {
-  assert.equal(place(0, 0, view).opacity, 0);
-  assert.equal(place(0, 0, view).layer, 1);
-  assert.equal(place(1, 0, view).opacity, 1);
-  close(place(4, 0, view).opacity, 0.25);
-  assert.equal(place(5, 0, view).opacity, 0);
+test('the garment he has on hides behind him and the far ones fade out', () => {
+  assert.equal(place(0, 0, 10, glance).opacity, 0);
+  assert.equal(place(1, 0, 10, glance).opacity, 1);
+  close(place(4, 0, 10, glance).opacity, 0.25);
+  assert.equal(place(5, 0, 10, glance).opacity, 0);
+  assert.equal(place(1, 0, 10, { ...glance, spread: 0 }).opacity, 0); // folded away
 });
 
-test('nothing jumps as a card comes out from behind the model', () => {
-  const before = place(1, 1e-7, view), after = place(1, -1e-7, view);
-  for (const key of ['x', 'y', 'z', 'ry', 'scale', 'blur', 'opacity'] as const) assert.ok(Math.abs(before[key] - after[key]) < 1e-3, key);
+test('nothing jumps as a card comes out from behind him', () => {
+  const before = place(1, 1e-7, 10, glance), after = place(1, -1e-7, 10, glance);
+  for (const key of ['x', 'y', 'z', 'ry', 'scale', 'blur', 'opacity'] as const) close(before[key], after[key], 1e-3);
+});
+
+test('turning to a garment goes the short way round', () => {
+  assert.equal(wayTo(4, 0, 5), -1);
+  assert.equal(wayTo(1, 0, 5), 1);
+  assert.equal(wayTo(3, 3, 5), 0);
+  for (const from of [-11, -3, 0, 7, 102]) for (let item = 0; item < 5; item++) {
+    const way = wayTo(item, from, 5);
+    assert.ok(Math.abs(way) <= 2);
+    assert.equal((((from + way) % 5) + 5) % 5, item);
+  }
 });
 
 test('a flick is measured over the last tenth of a second', () => {
@@ -51,22 +66,25 @@ test('a flick is measured over the last tenth of a second', () => {
 });
 
 test('a 120 Hz screen covers the same ground as a 60 Hz one', () => {
-  const half = share(0.11, 0.5);
-  close(1 - (1 - half) ** 2, 0.11);
-  assert.equal(framesSince(0, 5000), 3); // back from another tab: no leap
+  close(1 - (1 - share(0.11, 0.5)) ** 2, 0.11);
+  assert.equal(framesSince(0, 5000), 3); // back from another browser tab: no leap
   assert.equal(framesSince(10, 0), 0);
 });
 
-test('the shop file hangs together', () => {
-  assert.equal(items.length, ITEMS);
-  assert.deepEqual(items.map(item => item.look).sort(), [0, 1, 2, 3, 4]);
-  for (const item of items) {
-    assert.ok(item.name && Number.isInteger(item.price) && item.price > 0);
-    assert.equal(new Set(item.colours.map(([name]) => name)).size, item.colours.length);
-    for (const [, hex] of item.colours) assert.match(hex, /^#[0-9a-f]{6}$/);
+test('the camera keeps the clothes between the tabs and the buy card', () => {
+  const screens: Frame[] = [
+    { width: 1440, height: 900, brow: 118, sill: 760 }, { width: 1920, height: 1080, brow: 140, sill: 930 }, { width: 1024, height: 768, brow: 110, sill: 640 },
+    { width: 390, height: 844, brow: 215, sill: 626 }, { width: 360, height: 640, brow: 200, sill: 430 }, { width: 820, height: 1180, brow: 290, sill: 980 }, { width: 844, height: 390, brow: 80, sill: 270 },
+  ];
+  /** The top and bottom of each kind of garment, in figure units. */
+  const garment: Record<View, [number, number]> = { top: [425, 1447], bag: [459, 1427], outer: [388, 1826], head: [50, 361], eyes: [220, 305], bottom: [1122, 2402], shoes: [2222, 2545], look: [56, 2545] };
+  for (const frame of screens) for (const [view, [top, bottom]] of Object.entries(garment) as [View, [number, number]][]) {
+    const { scale, x, y, room } = camera(view, frame);
+    const where = `${view} at ${frame.width}x${frame.height}`;
+    assert.ok(scale > 0 && room >= 1, where);
+    close(x + 540 * scale, frame.width / 2); // in the middle
+    assert.ok(y + bottom * scale <= frame.sill + 1, `${where}: hidden by the card`);
+    assert.ok(y + top * scale >= frame.brow - 20 || view === 'bottom', `${where}: hidden by the tabs`);
+    if (view === 'bottom') assert.ok(y + 440 * scale <= 0.5 && y + top * scale > 0, `${where}: his chin shows`);
   }
-  assert.ok(sizes.includes(firstSize));
-  assert.ok(store.name.length > 0);
-  assert.equal(rail[0].href, '/');
-  assert.equal(mod(-1, 5), 4);
 });

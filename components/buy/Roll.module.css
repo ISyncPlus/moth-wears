@@ -1,3 +1,0 @@
-.line { display: block; position: relative; height: 1.15em; line-height: 1.15; overflow: hidden; white-space: nowrap; }
-.line span { display: block; }
-.line span + span { position: absolute; left: 0; top: 0; }

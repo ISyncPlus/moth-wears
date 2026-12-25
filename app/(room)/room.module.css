@@ -1,0 +1,2 @@
+.plain { position: fixed; z-index: 70; left: 50%; top: 42%; transform: translate(-50%, -50%); width: min(420px, 90vw); padding: 24px 28px; border-radius: 24px; background: #2a221b; text-align: center; }
+.plain a { text-decoration: underline; }

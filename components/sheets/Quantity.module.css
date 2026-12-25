@@ -1,0 +1,6 @@
+.quantity { display: flex; align-items: center; border-radius: 999px; background: rgba(255, 255, 255, .12); }
+.quantity button { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; transition: background .25s; }
+.quantity button:disabled { opacity: .4; cursor: default; }
+@media (hover: hover) { .quantity button:not(:disabled):hover { background: rgba(255, 255, 255, .18); } }
+.quantity svg { width: 16px; height: 16px; }
+.quantity span { min-width: 22px; text-align: center; font-weight: 650; font-size: 15px; }

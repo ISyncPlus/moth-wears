@@ -1,0 +1,13 @@
+.form { display: grid; gap: 18px; }
+.form > p { color: rgba(255, 255, 255, .86); }
+.pair { display: grid; grid-template-columns: 1.7fr 1fr; gap: 12px; }
+.pair > * { min-width: 0; }
+.ready { display: grid; grid-template-columns: auto 1fr; gap: 12px 12px; align-items: center; padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, .09); font-weight: 550; font-size: 15px; cursor: pointer; }
+.ready input { width: 22px; height: 22px; accent-color: var(--lamp); }
+.things { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.thing { position: relative; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 12px; background: rgba(255, 255, 255, .28); }
+.thing img { width: 40px; height: 40px; object-fit: contain; }
+.thing small { position: absolute; right: -3px; bottom: -3px; min-width: 20px; padding: 0 5px; border-radius: 999px; background: #fff; color: #111; font-weight: 650; font-size: 11px; line-height: 18px; text-align: center; }
+.ready:not(:has(input:checked)) .things { opacity: .4; }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.buttons > * { flex: 1; }

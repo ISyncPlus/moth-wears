@@ -1,0 +1,45 @@
+.checkout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .82fr); gap: 44px; align-items: start; }
+.side { order: -1; scroll-margin-top: 130px; }
+.form { display: grid; gap: 18px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pair > * { min-width: 0; }
+
+.ways { display: grid; gap: 8px; border: 0; }
+.ways legend { margin-bottom: 10px; font-weight: 650; font-size: 17px; }
+.ways label { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 14px 18px; border-radius: 16px; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px transparent; cursor: pointer; transition: background .25s, box-shadow .25s; }
+.ways label:has(:checked) { background: rgba(255, 210, 122, .16); box-shadow: inset 0 0 0 1.5px var(--lamp); }
+.ways label:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+.ways input { width: 20px; height: 20px; accent-color: var(--lamp); }
+.ways input:focus-visible { outline: none; box-shadow: none; }
+.ways span { font-size: 15px; line-height: 1.35; color: rgba(255, 255, 255, .84); }
+.ways strong { display: block; font-weight: 650; font-size: 16px; color: #fff; }
+
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.buttons > * { flex: 1 1 auto; min-height: 52px; }
+
+.summary { padding: 22px 24px; border-radius: 24px; background: rgba(0, 0, 0, .2); }
+.lines { display: grid; gap: 16px; }
+.lines li { display: grid; grid-template-columns: 62px 1fr auto; gap: 14px; align-items: center; }
+.thumb { display: grid; place-items: center; width: 62px; height: 70px; border-radius: 14px; background: rgba(255, 255, 255, .28); }
+.thumb img { width: 48px; height: 56px; object-fit: contain; }
+.what { display: grid; line-height: 1.35; }
+.what strong, .end strong { font-weight: 650; }
+.what > span { font-size: 15px; color: rgba(255, 255, 255, .82); }
+.end { display: grid; justify-items: end; gap: 6px; }
+
+.sums { display: grid; gap: 8px; margin-top: 24px; }
+.sums > div { display: flex; justify-content: space-between; gap: 20px; }
+.total { margin-top: 8px; font-weight: 700; font-size: 22px; }
+.total dd { color: #fff; }
+
+.empty { display: grid; justify-items: start; gap: 22px; font-size: 18px; }
+.empty[data-waiting] { visibility: hidden; }
+
+@media (max-width: 1023px) {
+  .checkout { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .side { order: 0; }
+}
+@media (max-width: 767px) {
+  .summary { padding: 18px 16px; border-radius: 20px; }
+  .pair { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}

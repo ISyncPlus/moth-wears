@@ -1,0 +1,53 @@
+.figure {
+  position: fixed;
+  z-index: 50;
+  transform-origin: 0 0;
+  pointer-events: none;
+  isolation: isolate;
+}
+.layer, .window, .cloth { position: absolute; inset: 0; }
+.layer { transform-origin: 50% 40%; }
+.layer img { position: absolute; max-width: none; }
+.cloth { transition: transform .55s var(--ease); }          /* a new size */
+/* nothing shows before the light gets there */
+.layer[data-layer="arriving"] { clip-path: inset(0 0 100% 0); }
+
+.grid {
+  position: absolute;
+  z-index: 200;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 5px, rgba(255, 255, 255, .22) 5px 6px);
+  mix-blend-mode: screen;
+  clip-path: inset(0 0 100% 0);
+  -webkit-mask: linear-gradient(90deg, transparent 6%, #000 22%, #000 78%, transparent 94%);
+  mask: linear-gradient(90deg, transparent 6%, #000 22%, #000 78%, transparent 94%);
+}
+/* lamplight */
+.light {
+  position: absolute;
+  z-index: 201;
+  left: -4%;
+  right: -4%;
+  top: 0;
+  height: 2px;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, #fffaf0 18%, #fffaf0 82%, transparent);
+  box-shadow: 0 0 18px 4px rgba(255, 240, 210, .8), 0 0 60px 12px rgba(255, 210, 122, .5);
+}
+.light::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 84px;
+  background: linear-gradient(to top, rgba(255, 226, 168, .34), transparent);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+.doll { position: relative; aspect-ratio: 1080 / 2598; isolation: isolate; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cloth { transition: none; }
+}

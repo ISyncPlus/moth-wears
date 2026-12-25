@@ -1,43 +1,135 @@
 :root {
+  --ink: #1d1916;
+  --lamp: #ffd27a;
+  --sans: var(--mona), system-ui, -apple-system, sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --sans: var(--inter), system-ui, -apple-system, sans-serif;
   --edge: max(18px, 1.8vw);
-  --MH: min(78vh, 62vw);              /* the model's height */
+  --top: max(16px, 3.6vh);
   --CW: min(14.8vw, 33vh);            /* a card's width */
 }
 /* phones, and tablets held upright */
 @media (max-width: 767px), (orientation: portrait) {
-  :root { --MH: min(62vh, 128vw); --CW: min(30vw, 170px); }
+  :root { --CW: min(30vw, 170px); }
+}
+@media (max-width: 767px) {
+  :root { --edge: 12px; --top: 12px; }
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; overscroll-behavior: none; }
+html { height: 100%; background: #87765f; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
-  background: #e9e4dc;
+  min-height: 100%;
   color: #fff;
   font-family: var(--sans);
-  overflow: hidden;
+  font-size: 16px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  -webkit-user-select: none;
-  user-select: none;
   -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
 }
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
 a { color: inherit; text-decoration: none; }
-:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(20, 20, 22, .55); }
+ul, ol { list-style: none; }
+img { display: block; max-width: 100%; }
+h1, h2, h3 { font-stretch: 125%; font-weight: 760; line-height: 1.08; letter-spacing: -.015em; text-wrap: balance; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(20, 16, 12, .6); }
 
 /* Our own cursor takes over only once it is running, so nobody is ever left without one. */
 @media (pointer: fine) {
   .own-cursor, .own-cursor body, .own-cursor button, .own-cursor a { cursor: none; }
 }
 
+/* Clear glass, for the clothes. Darker towards the bottom, where the white writing is. */
 .glass {
-  background: linear-gradient(155deg, rgba(250, 248, 245, .30), rgba(150, 144, 136, .20) 48%, rgba(205, 200, 192, .24));
+  background:
+    linear-gradient(to top, rgba(54, 39, 25, .72), rgba(54, 39, 25, .56) 24%, rgba(54, 39, 25, .1) 50%, transparent 70%),
+    linear-gradient(155deg, rgba(250, 248, 245, .30), rgba(150, 144, 136, .20) 48%, rgba(205, 200, 192, .12));
   -webkit-backdrop-filter: blur(22px) saturate(1.5);
   backdrop-filter: blur(22px) saturate(1.5);
   border: 1px solid rgba(255, 255, 255, .5);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -1px 0 rgba(255, 255, 255, .12), 0 20px 50px -24px rgba(40, 30, 20, .45);
 }
+/* The same glass, dark all over, for the card at the bottom. */
+.glass.dusk { background: linear-gradient(165deg, rgba(74, 55, 37, .62), rgba(50, 36, 23, .70)); }
+/* Milk glass, for buttons and tabs: dark writing has to be readable over any part of any room. */
+.milk {
+  background: linear-gradient(155deg, rgba(255, 252, 246, .72), rgba(238, 230, 218, .56));
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, .6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 20px 50px -24px rgba(40, 30, 20, .5);
+}
+/* Smoked glass, for things you read. */
+.smoke {
+  background: rgba(38, 31, 25, .78);
+  -webkit-backdrop-filter: blur(34px) saturate(1.4);
+  backdrop-filter: blur(34px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 40px 90px -40px rgba(20, 12, 6, .7);
+}
+
+/* The lamp, switched on. One of these at a time. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--lamp);
+  color: var(--ink);
+  font-weight: 650;
+  font-size: 15px;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: none;
+  white-space: nowrap;
+  transition: box-shadow .35s, background .35s, transform .3s var(--ease);
+}
+.button:active { transform: scale(.97); }
+.button:disabled { opacity: .55; cursor: default; }
+@media (hover: hover) {
+  .button:not(:disabled):hover { background: #ffdd97; box-shadow: 0 0 0 6px rgba(255, 210, 122, .2), 0 10px 40px -6px rgba(255, 200, 96, .7); }
+}
+.button.quiet { background: rgba(255, 255, 255, .14); color: #fff; }
+@media (hover: hover) {
+  .button.quiet:not(:disabled):hover { background: rgba(255, 255, 255, .24); box-shadow: none; }
+}
+
+/* Forms, inside smoked glass. */
+.field { display: grid; gap: 6px; align-content: start; }
+.field > span, .field > label { font-weight: 550; font-size: 14px; }
+.field small { font-size: 13px; color: rgba(255, 255, 255, .72); }
+.field input, .field select, .field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid rgba(255, 255, 255, .34);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .08);
+  font-size: 16px;                    /* smaller than this and iPhones zoom in */
+  transition: border-color .2s, background .2s;
+}
+.field textarea { min-height: 92px; resize: vertical; }
+.field select {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 6 4.5 4.5L12.5 6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 15px;
+}
+.field option { color: #111; background: #fff; }
+.field ::placeholder { color: rgba(255, 255, 255, .55); }
+.field :is(input, select, textarea):hover { border-color: rgba(255, 255, 255, .6); }
+.field :is(input, select, textarea):focus { outline: 2px solid var(--lamp); outline-offset: 0; border-color: transparent; box-shadow: none; }
+.field [aria-invalid="true"] { border-color: #ffb4a0; }
+.wrong { color: #ffc4b3; font-size: 14px; font-weight: 550; }
+
+.link { text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .45); text-underline-offset: .22em; text-decoration-thickness: 1px; transition: text-decoration-color .2s; }
+@media (hover: hover) { .link:hover { text-decoration-color: var(--lamp); } }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

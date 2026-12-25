@@ -1,0 +1,5 @@
+.options { display: grid; gap: 8px; }
+.options li { display: grid; grid-template-columns: 1fr auto; gap: 2px 20px; padding: 16px 20px; border-radius: 18px; background: rgba(255, 255, 255, .09); }
+.options strong { font-weight: 650; color: #fff; }
+.options span { grid-row: 2; color: rgba(255, 255, 255, .82); font-size: 15px; }
+.options strong:last-child { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 18px; }

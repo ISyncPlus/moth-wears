@@ -1,0 +1,55 @@
+.bottom {
+  position: fixed;
+  z-index: 60;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: max(4.6vh, env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+.card { display: grid; justify-items: center; width: 100%; }
+.card > * { pointer-events: auto; }
+
+/* Things to do with what he has on, beside his legs. */
+.actions {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.action {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: background .3s, transform .3s var(--ease);
+}
+.action:active { transform: scale(.97); }
+@media (hover: hover) { .action:hover { background-color: rgba(255, 255, 255, .5); } }
+
+@media (max-width: 1239px) {
+  .actions { bottom: calc(100% + 12px); flex-direction: row; }
+}
+@media (max-width: 767px) and (orientation: portrait), (max-width: 599px) {
+  .bottom { bottom: max(12px, env(safe-area-inset-bottom)); }
+  .action { height: 36px; padding: 0 14px; font-size: 13px; }
+  /* in the corner of the card, so it doesn't stand on his shoes */
+  .whole { position: absolute; right: 12px; top: calc(100% + 24px); }
+}
+/* a phone on its side */
+@media (max-height: 520px) and (orientation: landscape) {
+  .bottom { bottom: 8px; }
+  .actions { bottom: calc(100% + 8px); }
+  .action { height: 34px; padding: 0 14px; font-size: 13px; }
+}

@@ -1,0 +1,20 @@
+.bag { position: relative; }
+.count {
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--lamp);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .count { animation: land .5s var(--ease); }
+}
+@keyframes land { from { transform: scale(1.7); } }

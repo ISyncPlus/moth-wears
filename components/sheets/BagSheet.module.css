@@ -1,0 +1,21 @@
+.lines { display: grid; gap: 22px; }
+.line { display: grid; grid-template-columns: 92px 1fr auto; gap: 16px; align-items: start; }
+.thumb { display: grid; place-items: center; height: 104px; border-radius: 18px; background: rgba(255, 255, 255, .28); transition: background .3s; }
+.thumb img { width: 76px; height: 84px; object-fit: contain; }
+@media (hover: hover) { .thumb:hover { background: rgba(255, 255, 255, .4); } }
+.what { display: grid; justify-items: start; gap: 2px; line-height: 1.35; padding-top: 2px; }
+.what strong { font-weight: 650; }
+.what > span { font-size: 15px; color: rgba(255, 255, 255, .8); }
+.what > div { margin-top: 9px; }
+.end { display: grid; justify-items: end; gap: 4px; padding-top: 2px; line-height: 1.35; }
+.end strong { font-weight: 650; }
+.end button { font-size: 14px; padding: 4px 0; color: rgba(255, 255, 255, .86); }
+
+.sum { display: flex; justify-content: space-between; align-items: baseline; }
+.sum strong { font-weight: 700; font-size: 22px; }
+.delivery { margin-top: 2px; font-size: 15px; color: rgba(255, 255, 255, .82); }
+.checkout { width: 100%; margin-top: 16px; min-height: 52px; }
+
+.empty { display: grid; justify-items: center; align-content: center; gap: 10px; min-height: 100%; padding: 30px 0; text-align: center; }
+.empty p { font-size: 19px; font-weight: 550; margin-bottom: 14px; }
+.moth { width: 118px; color: var(--lamp); filter: drop-shadow(0 0 34px rgba(255, 206, 116, .5)); }

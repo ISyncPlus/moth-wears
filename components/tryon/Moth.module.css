@@ -1,0 +1,15 @@
+/* 100px wide, then scaled along the way. The point that moves is its middle. */
+.moth {
+  position: fixed;
+  z-index: 90;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  color: #2b1f14;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 14px rgba(40, 26, 12, .35));
+}
+.moth svg { position: absolute; left: -50px; top: -45px; width: 100px; overflow: visible; }
+.wing { transform-origin: 128px 128px; animation: beat .11s ease-in-out infinite alternate; }
+@keyframes beat { from { transform: scaleX(1); } to { transform: scaleX(.38); } }

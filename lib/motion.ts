@@ -8,3 +8,6 @@ export const framesSince = (last: number, now: number) => Math.min(Math.max(now 
 
 /** The share of the remaining distance to cover, so a 120 Hz screen moves at the same speed as a 60 Hz one. */
 export const share = (perFrame: number, frames: number) => 1 - (1 - perFrame) ** frames;
+
+/** Phones, and tablets held upright, get a wider spread. The stylesheets use the same rule. */
+export const upright = (width: number, height: number) => width < 768 || height >= width;

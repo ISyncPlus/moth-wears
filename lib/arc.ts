@@ -1,11 +1,8 @@
 /** Where every card on the arc goes. Pure sums, no page needed, so tests/ can check them. */
+import { upright } from './motion.ts';
 
-/** Five garments, each on two cards, so the arc has no end. */
-export const ITEMS = 5;
-export const CARDS = ITEMS * 2;
-
-/** Phones, and tablets held upright, get a wider spread. The stylesheets use the same rule. */
-const upright = (width: number, height: number) => width < 768 || height >= width;
+/** The arc has no end: the garments repeat until there are at least ten cards. */
+export const cardsFor = (items: number) => items * Math.ceil(10 / items);
 
 /** How far out a card sits, as a share of the screen width, when it is 0, 1, 2, 3, 4 or 5 places from the middle. */
 const WIDE = [0, 0.215, 0.345, 0.432, 0.49, 0.52] as const;
@@ -24,33 +21,33 @@ export function xAt(a: number, width: number, height: number) {
   return (xs[i] + (xs[i + 1] - xs[i]) * Math.min(a - i, 1)) * width;
 }
 
-/** How far card i is from the middle, in cards: negative on the left, from -5 up to 5. */
-export const offset = (i: number, pos: number) => mod(i - pos + CARDS / 2, CARDS) - CARDS / 2;
+/** How far card i is from the middle, in cards: negative on the left, positive on the right. */
+export const offset = (i: number, pos: number, cards: number) => mod(i - pos + cards / 2, cards) - cards / 2;
 
-export type View = {
+export type Glance = {
   width: number;
   height: number;
   /** Seconds, for the bob. */
   time: number;
   /** Pointer position from -0.5 to 0.5, smoothed. */
   sx: number;
-  /** The opening, from 0 to 1, already eased. */
-  intro: number;
+  /** 0 when the cards are folded away behind him, 1 when they're spread out. Already eased. */
+  spread: number;
   /** Reduced motion: no bob. */
   still: boolean;
 };
 
 export type Placement = { x: number; y: number; z: number; ry: number; scale: number; blur: number; opacity: number; layer: number };
 
-export function place(i: number, pos: number, v: View): Placement {
-  const u = offset(i, pos);
+export function place(i: number, pos: number, cards: number, v: Glance): Placement {
+  const u = offset(i, pos, cards);
   const a = Math.abs(u);
   const side = Math.sign(u);
 
   let s: number, z: number, ry: number;
   let opacity = 1, blur = 0;
   if (a < 1) {
-    // passing behind the model
+    // passing behind him
     s = 0.55 + 0.45 * a;
     z = -260 * (1 - a);
     ry = -side * 16 * a;
@@ -65,13 +62,13 @@ export function place(i: number, pos: number, v: View): Placement {
 
   const bob = v.still ? 0 : Math.sin(v.time * 1.1 + i * 1.7) * v.height * 0.006 * Math.min(1, a);
   return {
-    x: side * xAt(a, v.width, v.height) * v.intro,
+    x: side * xAt(a, v.width, v.height) * v.spread,
     y: bob - (1 - s) * v.height * 0.04,
     z,
     ry: ry + v.sx * 10,
-    scale: s * (0.6 + 0.4 * v.intro),
+    scale: s * (0.6 + 0.4 * v.spread),
     blur,
-    opacity: opacity * v.intro,
+    opacity: opacity * v.spread,
     layer: a < 1 ? 1 : Math.round(100 - 10 * a),
   };
 }

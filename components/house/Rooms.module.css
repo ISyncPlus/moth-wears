@@ -1,0 +1,42 @@
+.rooms { position: fixed; inset: -3%; overflow: hidden; }
+.camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  transform: scale(1.08);
+}
+.room {
+  position: absolute;
+  inset: 0;
+  background: 50% 100% / cover no-repeat;
+  opacity: 0;
+}
+.room[data-here] { opacity: 1; z-index: 1; }
+
+/* The new room fades in over the old one, which only leaves once it's covered. */
+.rooms[data-ready] .room { transition: opacity 0s .9s; }
+.rooms[data-ready] .room[data-here] { transition: opacity .9s ease; }
+@starting-style {
+  .rooms[data-ready] .room[data-here] { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rooms[data-ready] .room, .rooms[data-ready] .room[data-here] { transition: none; }
+}
+
+.rooms::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 60% at 50% 45%, rgba(255, 252, 246, .10), rgba(40, 30, 20, .16));
+}
+/* Lights down in the wardrobe, where the writing is straight on the wall. */
+.rooms::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(34, 23, 13, .74), rgba(34, 23, 13, .5) 45%, rgba(34, 23, 13, .36));
+  opacity: 0;
+  transition: opacity .9s ease;
+}
+.rooms[data-evening]::before { opacity: 1; }
