@@ -1,0 +1,20 @@
+.arrow {
+  position: fixed;
+  z-index: 30;
+  top: calc(50% - 23px);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  transition: transform .3s var(--ease);
+}
+.arrow:active { transform: scale(.94); }
+.arrow svg { width: 16px; height: 16px; fill: none; stroke: #222; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.left { left: calc(var(--edge) + 76px); }
+.right { right: var(--edge); }
+
+/* Phones swipe instead. The buttons stay for screen readers, and show up if a keyboard lands on one. */
+@media (max-width: 767px), (orientation: portrait) {
+  .arrow:not(:focus-visible) { clip-path: inset(50%); }
+}

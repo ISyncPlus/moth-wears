@@ -1,0 +1,60 @@
+.cursor {
+  position: fixed;
+  z-index: 100;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s;
+  will-change: transform;
+}
+.cursor[data-on] { opacity: 1; }
+
+.ring {
+  position: absolute;
+  left: -29px;
+  top: -29px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, .95);
+  background: rgba(255, 255, 255, .14);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 20px -8px rgba(0, 0, 0, .35);
+  transition: transform .5s var(--ease), background .5s var(--ease);
+}
+.dot {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform .4s var(--ease);
+}
+.text {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 700;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: .12em;
+  text-indent: .12em;                 /* balances the space after the last letter */
+  white-space: nowrap;
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  transition: transform .45s var(--ease), opacity .45s var(--ease);
+}
+.try { color: #111; }
+
+.cursor[data-mode="try"] .ring { transform: scale(1.5); background: rgba(255, 255, 255, .92); }
+.cursor[data-mode="drag"] .ring { transform: scale(1.2); }
+.cursor[data-mode="btn"] .ring { transform: scale(.6); }
+.cursor[data-down] .ring { transform: scale(1.05); }
+.cursor[data-mode="try"] .dot, .cursor[data-mode="drag"] .dot { transform: scale(0); }
+.cursor[data-mode="try"] .try, .cursor[data-mode="drag"] .drag { transform: translate(-50%, -50%) scale(1); opacity: 1; }
