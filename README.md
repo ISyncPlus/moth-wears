@@ -92,18 +92,55 @@ NAME is the product's `slug`, and COLOR is the color's name in small letters wit
 
 To make the second one:
 
-1. Give `photos/him.jpg` to Gemini, or another picture tool that can edit photos. Ask it to dress him in your garment and keep everything else the same: the man, the pose, the size, the light and the background. For trousers and shoes, start from `photos/him-green.jpg`. The green makes the other clothes easy to cut away.
+1. Give `photos/him.jpg` to Gemini, or another picture tool that can edit photos. Ask it to dress him in your garment and keep everything else the same: the man, the pose, his size, the light and the background. For trousers and shoes, start from `photos/him-green.jpg`. The green makes the other clothes easy to cut away.
 2. In a photo editor (Photopea is free), cut out the garment and delete everything else, him included.
 3. Crop it to 1080 by 2598 pixels, starting 216 pixels from the left and 90 from the top. Every picture of him lines up on that crop.
 4. Save it as WebP with a see-through background.
 
-Then copy a similar product in `lib/products.ts`, change the details, and he'll wear it.
+Then copy a similar product in `lib/products.ts`, change the details, and he'll wear it. Leave out `tucks` unless you make the tucked-in picture too (see below).
 
-T-shirts, shirts, trousers, hats, sunglasses and bags are done at this point. Three kinds of clothes overlap him, so they need a line in `lib/figure.json` too. Copy the closest product's line, change the name, and set `"box": [0, 0, 1080, 2598]`:
+### Its other sizes
 
-- **Shoes**: keep `ankle`, which is how far down his bare foot goes before the shoe takes over. Delete `floor`, unless you also make a picture of the shadow.
-- **Long sleeves**: set `"cuffs": [0, 0, 1080, 2598]` and make a third picture, `NAME-COLOR-cuffs.webp`, of only the ends of the sleeves. It goes over his wrists.
-- **Jackets**: the same as long sleeves, and keep `opening`, which is how far down the front shows the top underneath. Delete `back`, unless it's a long coat and you also make a picture of its lining.
+Nothing is stretched. Every size is its own photo of him, so the XL hangs like an XL and the S pulls like an S. The picture you just made is the medium, and he wears it in every size until you add the others:
+
+    attic-puffer-marmalade.webp       M
+    attic-puffer-marmalade-s.webp     S
+    attic-puffer-marmalade-l.webp     L
+    attic-puffer-marmalade-xl.webp    XL
+
+To make all three at once:
+
+1. Put three copies of the medium photo next to each other in one wide picture, 2688 by 1512 pixels, with a thin white line between them.
+2. Give it to Gemini with the words below. Change the parts in capitals.
+3. Cut the result into three and enlarge each part until he's exactly as big as in the medium photo, and in the same place. His face and hands should line up.
+4. Cut out the garment and crop it, like before.
+
+The words:
+
+> This picture shows the same photo of a man three times, side by side. It is for a clothes shop that shows how each size really fits the same man. He wears a medium, and all three panels show the medium now. Change only the GARMENT in each panel, so it becomes the same design in a very different size. LEFT: two sizes too small for him. MIDDLE: two sizes too big. RIGHT: four sizes too big, as if he borrowed it from a much larger man. SAY WHERE THE SLEEVES AND HEM SHOULD END IN EACH ONE. These are smaller and bigger garments on the same body, not the same garment stretched, so the folds, the seams and the tension in the fabric must change too. Keep everything else exactly the same: the man, his hands, his pose, the light, the background and the framing. No text. Photorealistic and sharp.
+
+Then tell the site about them. Add the product to `lib/figure.json`, with a comma after the one before it:
+
+    "NAME": {
+      "sizes": {
+        "S": {"box": [0, 0, 1080, 2598]},
+        "M": {"box": [0, 0, 1080, 2598]},
+        "L": {"box": [0, 0, 1080, 2598]},
+        "XL": {"box": [0, 0, 1080, 2598]}
+      }
+    }
+
+`npm test` tells you if a picture is missing.
+
+### Clothes that overlap him
+
+T-shirts, shirts worn out, trousers, hats, sunglasses and bags are done at this point. The rest needs a few numbers in `lib/figure.json`. The easiest way is to copy the closest product there, change its name, and set every `box` to `[0, 0, 1080, 2598]`. Heights are in pixels from the top of the picture.
+
+- **Long sleeves** need another picture, `NAME-COLOR-cuffs.webp`, of only the ends of the sleeves. It goes over his wrists. Set `cuffs` to `[0, 0, 1080, 2598]`, and `front` to the height just above the cuffs: from there down, his hands are in front. The other sizes are `NAME-COLOR-s-cuffs.webp`, and so on.
+- **Jackets** are the same, and keep `gap`: the two edges of the opening down the front, from collar to hem. The top underneath shows between them. Delete `back`, unless it's a long coat and you also make a picture of its lining.
+- **Tops that tuck in** need `NAME-COLOR-tucked.webp`, the same garment cut off at the waistband, with `tucked` set to `[0, 0, 1080, 2598]`.
+- **Long trousers** look best with `legs`, the height just above the hem. His own legs are hidden down to there.
+- **Shoes** need `ankle`, the height where the shoe takes over from his bare foot. Delete `floor`, unless you also make a picture of the shadow.
 
 This takes a steady hand. It's a good job to pass to a designer, or to an AI assistant along with this page.
 
@@ -131,12 +168,12 @@ The bag, his clothes, saved looks and measurements stay in the visitor's own bro
     lib/
       store.ts      your shop's details
       products.ts   everything on sale
-      figure.ts     how his clothes are layered (figure.json says where each picture goes)
+      figure.ts     how his clothes are layered (figure.json says where each picture goes, size by size)
       camera.ts     where he stands in each tab
       rack.ts       dragging, flicking, scrolling and arrow keys
       state.ts      what the visitor's browser remembers
       paystack.ts   card payments
-    public/look/    every picture he and the rooms are made of
+    public/look/    every picture he and the rooms are made of (his clothes are in wear/)
     photos/         the two photos new clothes start from
     tests/
 

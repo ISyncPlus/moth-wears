@@ -32,6 +32,7 @@ export default function Sizes() {
       ))}
       <h2>Between two sizes?</h2>
       <p>Take the bigger one for the sweatshirt, the hoodie and the coats, and the smaller one for jeans, which give a little. Hats and bags come in one size.</p>
+      <p>Or try both on him in the fitting room. He’s a medium, so you’ll see an S pull and an XL hang loose.</p>
     </Page>
   );
 }
