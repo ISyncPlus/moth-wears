@@ -63,6 +63,7 @@ test('a flick is measured over the last tenth of a second', () => {
   assert.equal(flickSpeed([{ x: 0, time: 0 }, { x: 200, time: 100 }], 100), 2);
   assert.equal(flickSpeed([{ x: 0, time: 0 }, { x: 200, time: 100 }], 260), 0); // held still before letting go
   assert.equal(flickSpeed([{ x: 5, time: 0 }], 10), 0);
+  assert.ok(flickSpeed([{ x: 0, time: 0 }, { x: 60, time: 57 }], 102) > 0.5); // a slow phone, with too few reports in that time
 });
 
 test('a 120 Hz screen covers the same ground as a 60 Hz one', () => {
@@ -76,8 +77,8 @@ test('the camera keeps the clothes between the tabs and the buy card', () => {
     { width: 1440, height: 900, brow: 118, sill: 760 }, { width: 1920, height: 1080, brow: 140, sill: 930 }, { width: 1024, height: 768, brow: 110, sill: 640 },
     { width: 390, height: 844, brow: 215, sill: 626 }, { width: 360, height: 640, brow: 200, sill: 430 }, { width: 820, height: 1180, brow: 290, sill: 980 }, { width: 844, height: 390, brow: 80, sill: 270 },
   ];
-  /** The top and bottom of each kind of garment, in figure units. */
-  const garment: Record<View, [number, number]> = { top: [425, 1447], bag: [459, 1427], outer: [388, 1826], head: [50, 361], eyes: [220, 305], bottom: [1122, 2402], shoes: [2222, 2545], look: [56, 2545] };
+  /** The highest top and the lowest hem of each kind of garment, the XL included, in figure units. */
+  const garment: Record<View, [number, number]> = { top: [368, 1507], bag: [459, 1427], outer: [373, 1942], head: [50, 361], eyes: [220, 305], bottom: [1096, 2428], shoes: [2222, 2545], look: [56, 2545] };
   for (const frame of screens) for (const [view, [top, bottom]] of Object.entries(garment) as [View, [number, number]][]) {
     const { scale, x, y, room } = camera(view, frame);
     const where = `${view} at ${frame.width}x${frame.height}`;

@@ -23,9 +23,11 @@ type Drag = {
 
 /** Pixels per millisecond at the moment of letting go. A pause first means "leave it here", so the speed is 0. */
 export function flickSpeed(trail: Drag['trail'], now: number) {
+  const last = trail[trail.length - 1];
+  if (!last || now - last.time > 100) return 0;
   const recent = trail.filter(point => now - point.time <= 100);
-  if (recent.length < 2) return 0;
-  return (recent[recent.length - 1].x - recent[0].x) / Math.max(now - recent[0].time, 16);
+  const from = recent.length > 1 ? recent[0] : trail[trail.length - 2]; // a slow phone reports the finger less often
+  return from ? (last.x - from.x) / Math.max(now - from.time, 16) : 0;
 }
 
 /** The shortest way round from `from` to the garment `item`, in cards. */

@@ -16,9 +16,9 @@ type Shot = {
 };
 
 const shots: Record<View, Shot> = {
-  top: { from: 50, to: 1480, half: 165 },
-  bag: { from: 50, to: 1480, half: 165 },
-  outer: { from: 50, to: 1860, half: 175 },
+  top: { from: 50, to: 1520, half: 165 }, // down to the hem of the longest XL
+  bag: { from: 50, to: 1520, half: 165 },
+  outer: { from: 50, to: 1945, half: 175 },
   head: { from: 40, to: 1000, half: 190 },
   eyes: { from: 40, to: 1000, half: 190 },
   bottom: { from: 1010, to: 2560, half: 410, feet: true, headless: true },

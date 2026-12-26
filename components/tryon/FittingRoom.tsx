@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { camera, type Frame } from '@/lib/camera';
 import { layersOf } from '@/lib/figure';
-import { canTuck, colourPicked, lastIn, outfitOf, pick, pieces, sizeOf, takeOff, tucked, wear } from '@/lib/look';
+import { canTuck, colourPicked, firstLook, lastIn, outfitOf, pick, pieces, sizeOf, takeOff, tucked, wear } from '@/lib/look';
 import { money } from '@/lib/money';
 import { calm, EASE, upright } from '@/lib/motion';
 import { allReady, ready, whenIdle } from '@/lib/pictures';
@@ -171,6 +171,8 @@ export function FittingRoom() {
       const now = look.get();
       for (const item of inTab(tab)) for (const { src } of layersOf(outfitOf(wear(now, item), item.slot, measurements.get()))) ready(src);
       for (const { room } of tabs) ready(`/look/rooms/${room}.webp`);
+      // the front page fetched these early (see app/(room)/page.tsx), so somebody back in other clothes might as well keep them
+      if (location.pathname === '/') for (const { src } of layersOf(outfitOf(firstLook, 'top'))) ready(src);
     });
   }, [awake, tab]);
 
