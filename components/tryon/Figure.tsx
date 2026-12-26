@@ -2,10 +2,9 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Camera } from '@/lib/camera';
-import { COLLAR, HEIGHT, WIDTH, layersOf, pivot, place, point, sizing, type Layer, type Outfit } from '@/lib/figure';
+import { HEIGHT, WIDTH, layersOf, place, type Layer, type Outfit } from '@/lib/figure';
 import { calm, EASE } from '@/lib/motion';
 import { allReady } from '@/lib/pictures';
-import { find } from '@/lib/products';
 import css from './Figure.module.css';
 
 const LIGHT = 'cubic-bezier(.65,0,.35,1)';
@@ -17,13 +16,12 @@ const keysOf = (layers: Layer[]) => layers.map(({ key }) => key).join('|');
 type Props = {
   /** null until there's something to show. */
   outfit: Outfit | null;
-  sizes: Record<string, string>;
   /** Where he stands. null until the page has been measured. */
   camera: (Camera & { height: number; smooth: boolean }) | null;
 };
 
 /** The man. When what he's wearing changes, a line of light sweeps down him and leaves the new clothes behind it. */
-export function Figure({ outfit, sizes, camera }: Props) {
+export function Figure({ outfit, camera }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLDivElement>(null);
@@ -73,15 +71,16 @@ export function Figure({ outfit, sizes, camera }: Props) {
 
     const arriving = next.filter(({ key }) => !shown.some(layer => layer.key === key));
     const leaving = shown.filter(({ key }) => !next.some(layer => layer.key === key));
-    // only a colour changed? then the light just crosses that garment, and quicker
-    const dyed = arriving.length === leaving.length && arriving.every(({ z, slug }) => slug && leaving.some(layer => layer.z === z && layer.slug === slug));
+    // the same garment in another colour or size? then the light just crosses that garment, and quicker
+    const swapped = arriving.length === leaving.length && arriving.every(({ z, slug }) => slug && leaving.some(layer => layer.z === z && layer.slug === slug));
+    const cloth = [...arriving, ...leaving].filter(({ skin }) => !skin);
 
     const { y, scale, height } = lens.current;
     const seen = [-y / scale, (height - y) / scale];
-    const extent = dyed ? [Math.min(...arriving.map(({ box }) => box[1])), Math.max(...arriving.map(({ box }) => box[1] + box[3]))] : [TOP_OF_HIS_HEAD, HEIGHT];
+    const extent = swapped ? [Math.min(...cloth.map(({ box }) => box[1])), Math.max(...cloth.map(({ box }) => box[1] + box[3]))] : [TOP_OF_HIS_HEAD, HEIGHT];
     const from = percent(Math.max(extent[0], seen[0]));
     const to = percent(Math.max(Math.min(extent[1], seen[1]), extent[0]));
-    const sweep: KeyframeAnimationOptions = { duration: dyed ? 600 : 950, easing: LIGHT, fill: 'forwards' };
+    const sweep: KeyframeAnimationOptions = { duration: swapped ? 600 : 950, easing: LIGHT, fill: 'forwards' };
 
     const all = (state: string) => [...box.current!.querySelectorAll<HTMLElement>(`[data-layer="${state}"]`)];
     const running = [
@@ -96,7 +95,7 @@ export function Figure({ outfit, sizes, camera }: Props) {
       { top: `${to}%`, transform: 'scaleX(.2)', opacity: 0 },
     ], sweep);
     running.push(clock);
-    if (!dyed) {
+    if (!swapped) {
       running.push(grid.current!.animate([
         { clipPath: `inset(${from}% 0 ${100 - from}% 0)` },
         { clipPath: `inset(${from}% 0 ${100 - to}% 0)`, offset: 0.5 },
@@ -114,7 +113,7 @@ export function Figure({ outfit, sizes, camera }: Props) {
   return (
     <div ref={box} className={css.figure} aria-hidden="true">
       {layers.map(layer => (
-        <Picture key={layer.key} layer={layer} size={layer.slug ? sizes[layer.slug] : undefined} state={!next ? 'on' : !has(next, layer.key) ? 'leaving' : has(shown, layer.key) ? 'on' : 'arriving'} />
+        <Picture key={layer.key} layer={layer} state={!next ? 'on' : !has(next, layer.key) ? 'leaving' : has(shown, layer.key) ? 'on' : 'arriving'} />
       ))}
       <div ref={grid} className={css.grid} />
       <div ref={line} className={css.light} />
@@ -122,26 +121,12 @@ export function Figure({ outfit, sizes, camera }: Props) {
   );
 }
 
-function Picture({ layer: { src, box, z, window, part, slug, wrist }, size, state }: { layer: Layer; size?: string; state: 'on' | 'arriving' | 'leaving' }) {
-  const slot = find(slug)?.slot;
-  const fitted = slot === 'top' || slot === 'bottom' || slot === 'outer'; // comes in S to XL
-  const [wide, long] = fitted ? sizing(slot, size) : [1, 1];
-  const still = pivot(slot ?? 'top');
-  // a long sleeve takes his hand with it; a bare arm hangs a little looser in a big one
-  const reach = wrist && (wrist.x - still[0]) * (wide - 1) * (!wrist.held && wide > 1 ? 0.7 : 1);
-
+function Picture({ layer: { src, box, z, window, slug, skin }, state }: { layer: Layer; state: 'on' | 'arriving' | 'leaving' }) {
   // a plain picture: it's already the right size, and it has to be ready at an exact moment
   const image = <img src={src} alt="" draggable={false} decoding="sync" style={place(box)} />;
-  const cloth = (
-    <div className={css.cloth} style={{
-      clipPath: part,
-      ...(reach !== undefined ? { transform: `translateX(${(reach / WIDTH) * 100}%)` } : fitted && { transform: `scale(${wide},${long})`, transformOrigin: point(still) }),
-    }}>{image}</div>
-  );
   return (
-    <div className={css.layer} data-layer={state} data-cloth={wrist ? undefined : slug} style={{ zIndex: z }}>
-      {fitted && wide > 1 && slot !== 'bottom' && !wrist && <div className={css.window} style={{ clipPath: COLLAR }}>{image}</div>}
-      {window ? <div className={css.window} style={{ clipPath: window }}>{cloth}</div> : cloth}
+    <div className={css.layer} data-layer={state} data-cloth={skin ? undefined : slug} style={{ zIndex: z }}>
+      {window ? <div className={css.window} style={{ clipPath: window }}>{image}</div> : image}
     </div>
   );
 }

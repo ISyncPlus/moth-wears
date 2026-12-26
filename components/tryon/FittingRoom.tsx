@@ -5,8 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { camera, type Frame } from '@/lib/camera';
 import { layersOf } from '@/lib/figure';
-import { sizeFor } from '@/lib/fit';
-import { canTuck, colourPicked, lastIn, outfitOf, pieces, takeOff, tucked, wear } from '@/lib/look';
+import { canTuck, colourPicked, lastIn, outfitOf, pick, pieces, sizeOf, takeOff, tucked, wear } from '@/lib/look';
 import { money } from '@/lib/money';
 import { calm, EASE, upright } from '@/lib/motion';
 import { allReady, ready, whenIdle } from '@/lib/pictures';
@@ -78,7 +77,7 @@ export function FittingRoom() {
     // open once he and the clothes are ready to draw, or after six seconds on a very slow line
     let left = false;
     const slow = new Promise<void>(resolve => { setTimeout(resolve, 6000); });
-    const pictures = [...layersOf(outfitOf(look.get(), viewAt(location.pathname))).map(({ src }) => src), ...inTab(hung.current).map(item => picture(item, colourPicked(look.get(), item).id))];
+    const pictures = [...layersOf(outfitOf(look.get(), viewAt(location.pathname), measurements.get())).map(({ src }) => src), ...inTab(hung.current).map(item => picture(item, colourPicked(look.get(), item).id))];
     Promise.race([allReady(pictures), slow]).then(() => {
       if (left) return;
       wake(true);
@@ -138,7 +137,8 @@ export function FittingRoom() {
     setFrame(now => (now && now.width === width && now.height === height && now.brow === brow && now.sill === sill ? now : { width, height, brow, sill, smooth }));
   }, []);
   useLayoutEffect(() => measure(true), [measure, view, middle]);
-  useEffect(() => {
+  // a layout effect, because it has to stop at the very moment you leave the fitting room and the card goes
+  useLayoutEffect(() => {
     const resized = () => measure(false);
     const grown = new ResizeObserver(() => measure(true));
     grown.observe(card.current!);
@@ -155,12 +155,12 @@ export function FittingRoom() {
     room.style.transform = `scale(${shot.room})`;
     if (shot.smooth && !calm()) room.animate([{ transform: before }, { transform: `scale(${shot.room})` }], { duration: 1100, easing: EASE });
   }, [shot]);
-  useEffect(() => () => { document.querySelector<HTMLElement>('#rooms [data-camera]')!.style.transform = ''; }, []);
+  useEffect(() => () => { document.querySelector<HTMLElement>('#rooms [data-camera]')?.style.removeProperty('transform'); }, []);
 
   // ── what he has on ──
-  const outfit = useMemo(() => (awake ? outfitOf(wearing, view) : null), [awake, wearing, view]);
+  const outfit = useMemo(() => (awake ? outfitOf(wearing, view, body) : null), [awake, wearing, view, body]);
   const sizes = useMemo(
-    () => Object.fromEntries([...pieces(wearing), product].map(piece => [piece.slug, sizeFor(piece, wearing.picks[piece.slug]?.size, body)])),
+    () => Object.fromEntries([...pieces(wearing), product].map(piece => [piece.slug, sizeOf(wearing, piece, body)])),
     [wearing, product, body],
   );
 
@@ -169,10 +169,20 @@ export function FittingRoom() {
     if (!awake) return;
     return whenIdle(() => {
       const now = look.get();
-      for (const item of inTab(tab)) for (const { src } of layersOf(outfitOf(wear(now, item), item.slot))) ready(src);
+      for (const item of inTab(tab)) for (const { src } of layersOf(outfitOf(wear(now, item), item.slot, measurements.get()))) ready(src);
       for (const { room } of tabs) ready(`/look/rooms/${room}.webp`);
     });
   }, [awake, tab]);
+
+  // then this one in its other sizes, which is what people try next
+  const colour = colourPicked(wearing, product).id;
+  useEffect(() => {
+    if (!awake || view === 'look') return;
+    return whenIdle(() => {
+      const now = wear(look.get(), product);
+      for (const size of product.sizes) for (const { src } of layersOf(outfitOf(pick(now, product, { size }), product.slot))) ready(src);
+    });
+  }, [awake, view, product, colour]);
 
   const place = tabs.find(({ id }) => id === tab)!.place;
   const onHim = wearing.on[product.slot] === product.slug;
@@ -186,7 +196,7 @@ export function FittingRoom() {
       <h1 className="sr-only">{view === 'look' ? 'The whole look' : path === '/' ? store.name : product.name}</h1>
       <Word ref={word} mothIsHome={mothIsHome.use()} />
       <Cards ref={stage} items={items} wearing={wearing} still={view === 'look'} />
-      <Figure outfit={outfit} sizes={sizes} camera={shot} />
+      <Figure outfit={outfit} camera={shot} />
       {view !== 'look' && <Arrows onStep={by => rack.current?.step(by)} />}
 
       <div className={css.bottom}>

@@ -42,14 +42,36 @@ test('every outfit he can wear has all its pictures', () => {
     assert.equal(new Set(layers.map(({ key }) => key)).size, layers.length);
     layers.forEach(({ src }) => seen.add(src));
   };
-  for (const product of products) for (const { id } of product.colours) for (const tucked of [false, true]) {
+  for (const product of products) for (const { id } of product.colours) for (const size of product.sizes) for (const tucked of [false, true]) {
     const base: Outfit = { tucked, top: { slug: 'breakfast-tee', colour: 'white' }, bottom: { slug: 'workbench-jean', colour: 'indigo' }, shoes: { slug: 'driveway-trainer', colour: 'white' } };
-    draw({ ...base, [product.slot]: { slug: product.slug, colour: id } });
+    draw({ ...base, [product.slot]: { slug: product.slug, colour: id, size } });
   }
   // and everything at once
-  for (const top of inSlot('top')) for (const outer of inSlot('outer')) for (const head of inSlot('head'))
-    draw({ tucked: false, ...Object.fromEntries([top, outer, head, find('letterbox-bag')!, find('blinds')!, find('patio-short')!, find('veranda-slide')!].map(product => [product.slot, { slug: product.slug, colour: product.colours[0].id }])) });
+  for (const top of inSlot('top')) for (const outer of inSlot('outer')) for (const head of inSlot('head')) for (const size of ['S', 'XL'])
+    draw({ tucked: false, ...Object.fromEntries([top, outer, head, find('letterbox-bag')!, find('blinds')!, find('patio-short')!, find('veranda-slide')!].map(product => [product.slot, { slug: product.slug, colour: product.colours[0].id, size }])) });
   for (const src of seen) assert.ok(file(src), src);
+});
+
+test('every size of the clothes is its own photo of him, not the medium stretched', () => {
+  const fits = products.filter(({ sizes }) => sizes.includes('XL'));
+  assert.equal(fits.length, 15);
+  for (const product of fits) {
+    const photos = product.sizes.map(size => layersOf(outfitOf(pick(wear(firstLook, product), product, { size }), 'look')).find(({ slug, skin }) => slug === product.slug && !skin)!);
+    assert.equal(new Set(photos.map(({ src }) => src)).size, product.sizes.length, product.slug);
+    assert.equal(new Set(photos.map(({ box }) => box.join())).size, product.sizes.length, product.slug);
+    const [small, medium, large, extraLarge] = photos.map(({ box: [, y, , height] }) => y + height); // where it ends
+    assert.ok(small < medium && medium < large && large < extraLarge, `${product.slug}: ${[small, medium, large, extraLarge]}`);
+  }
+  // the size that should fit you is the one he tries on, until you pick another
+  const tee = find('breakfast-tee')!;
+  assert.equal(outfitOf(wear(firstLook, tee), 'top', { chest: 115 }).top?.size, 'XL');
+  assert.equal(outfitOf(pick(wear(firstLook, tee), tee, { size: 'S' }), 'top', { chest: 115 }).top?.size, 'S');
+  assert.equal(outfitOf(wear(firstLook, tee), 'top').top?.size, 'M');
+});
+
+test('something new on the rack works before it has any measurements', () => {
+  const [layer] = layersOf({ tucked: false, top: { slug: 'brand-new', colour: 'red', size: 'XL' } }).filter(({ slug, skin }) => slug === 'brand-new' && !skin);
+  assert.deepEqual([layer.src, layer.box, layer.window], ['/look/wear/brand-new-red.webp', [0, 0, 1080, 2598], undefined]);
 });
 
 test('a hat hides his hair, long sleeves hide his arms, long trousers hide his legs', () => {
@@ -58,6 +80,9 @@ test('a hat hides his hair, long sleeves hide his arms, long trousers hide his l
   assert.ok(sources(plain).some(src => src.endsWith('hair.webp')) && sources(plain).some(src => src.startsWith('70 ')));
   const wrapped = outfitOf(wear(wear(firstLook, find('hallway-overcoat')!), find('loft-beanie')!), 'look');
   assert.ok(!sources(wrapped).some(src => src.endsWith('hair.webp')) && !sources(wrapped).some(src => src.startsWith('70 ')));
+  // small trousers stop higher, so more of his ankles shows
+  const legs = (size: string) => Number(layersOf({ tucked: false, bottom: { slug: 'garden-chino', colour: 'khaki', size } }).find(({ z }) => z === 30)!.window!.split(',')[4].split(' ')[1].slice(0, -1));
+  assert.ok(legs('S') < legs('M') && legs('M') < legs('XL'));
 });
 
 // ── what he has on ──

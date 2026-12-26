@@ -2,8 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { calendarFile, dayKey, dayName, openDays, openTimes } from '@/lib/fittings';
-import { sizeFor } from '@/lib/fit';
-import { colourPicked, pieces } from '@/lib/look';
+import { colourPicked, pieces, sizeOf } from '@/lib/look';
 import { fittingText } from '@/lib/messages';
 import { oneSize, picture } from '@/lib/products';
 import { look, measurements, sheet } from '@/lib/state';
@@ -25,7 +24,7 @@ function Booking() {
   const body = measurements.use();
   const days = useMemo(() => openDays(new Date()), []);
   const [booked, setBooked] = useState<{ message: Message; day: string; time: string } | null>(null);
-  const things = pieces(wearing).map(product => ({ product, colour: colourPicked(wearing, product).id, size: sizeFor(product, wearing.picks[product.slug]?.size, body) }));
+  const things = pieces(wearing).map(product => ({ product, colour: colourPicked(wearing, product).id, size: sizeOf(wearing, product, body) }));
 
   if (booked) return (
     <Written message={booked.message}>

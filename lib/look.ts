@@ -1,6 +1,7 @@
 import type { View } from './camera.ts';
 import { isObject } from './check.ts';
 import type { Outfit } from './figure.ts';
+import { sizeFor, type Measurements } from './fit.ts';
 import { colourOf, find, inTab, type Product, type Slot, type Tab } from './products.ts';
 import { store } from './store.ts';
 
@@ -62,12 +63,15 @@ export const canTuck = (now: Look) => Boolean(find(now.on.top)?.tucks);
 /** Is the top tucked in, seen from here? */
 export const tucked = (now: Look, view: View) => canTuck(now) && (now.tuck ?? view === 'bottom');
 
+/** The size of something: the one picked for it, or the one that should fit. */
+export const sizeOf = (now: Look, product: Product, body: Measurements) => sizeFor(product, now.picks[product.slug]?.size, body);
+
 /** What to draw. He takes his jacket off while you're choosing what goes under it. */
-export function outfitOf(now: Look, view: View): Outfit {
+export function outfitOf(now: Look, view: View, body: Measurements = {}): Outfit {
   const outfit: Outfit = { tucked: tucked(now, view) };
   for (const product of pieces(now)) {
     if (product.slot === 'outer' && (view === 'top' || view === 'bottom')) continue;
-    outfit[product.slot] = { slug: product.slug, colour: colourPicked(now, product).id };
+    outfit[product.slot] = { slug: product.slug, colour: colourPicked(now, product).id, size: sizeOf(now, product, body) };
   }
   return outfit;
 }

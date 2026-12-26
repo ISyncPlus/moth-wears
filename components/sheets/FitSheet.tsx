@@ -86,6 +86,7 @@ function Measuring() {
 
 function Looks() {
   const saved = savedLooks.use();
+  const body = measurements.use();
   const router = useRouter();
   const path = usePathname();
   return (
@@ -100,7 +101,7 @@ function Looks() {
                 closeSheet();
                 if (inFittingRoom(path)) history.pushState(null, '', '/look');
                 else router.push('/look');
-              }}><Doll outfit={outfitOf(one, 'look')} /></button>
+              }}><Doll outfit={outfitOf(one, 'look', body)} /></button>
               <button type="button" className="link" aria-label={`Remove look ${i + 1}`} onClick={() => { savedLooks.set(looks => looks.filter(look => look !== one)); news.set('That look is gone.'); }}>Remove</button>
             </li>
           ))}

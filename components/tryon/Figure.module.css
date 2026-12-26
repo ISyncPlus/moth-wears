@@ -5,10 +5,9 @@
   pointer-events: none;
   isolation: isolate;
 }
-.layer, .window, .cloth { position: absolute; inset: 0; }
+.layer, .window { position: absolute; inset: 0; }
 .layer { transform-origin: 50% 40%; }
 .layer img { position: absolute; max-width: none; }
-.cloth { transition: transform .55s var(--ease); }          /* a new size */
 /* nothing shows before the light gets there */
 .layer[data-layer="arriving"] { clip-path: inset(0 0 100% 0); }
 
@@ -47,7 +46,3 @@
 }
 
 .doll { position: relative; aspect-ratio: 1080 / 2598; isolation: isolate; }
-
-@media (prefers-reduced-motion: reduce) {
-  .cloth { transition: none; }
-}
